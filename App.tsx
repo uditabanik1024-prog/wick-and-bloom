@@ -12,7 +12,7 @@ const steps = ['Jar', 'Wax', 'Wick', 'Label', 'Decorate', 'Gift']
 export default function App() {
   const [d, setD] = useState<Design>(initial)
   const [step, setStep] = useState(0)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const canvas = useRef<HTMLCanvasElement | null>(null)
   const packed = step === 5
   const set = <K extends keyof Design>(k: K, v: Design[K]) => setD(o => ({ ...o, [k]: v }))
   const pick = <K extends keyof Design>(k: K, list: Design[K][]) =>
@@ -23,8 +23,9 @@ export default function App() {
       <input type="color" aria-label={`Custom ${label}`} value={d[k]} onChange={e => set(k, e.target.value)} />
     </fieldset>
   const save = () => {
+    if (!canvas.current) return
     const a = document.createElement('a'); a.download = 'wick-and-bloom.png'
-    a.href = canvas.current!.toDataURL('image/png'); a.click()
+    a.href = canvas.current.toDataURL('image/png'); a.click()
   }
   const panels = [
     <>{pick('jar', Object.keys(jars) as Design['jar'][])}</>,
